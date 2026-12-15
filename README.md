@@ -4,6 +4,16 @@ A Star Trek LCARS-style layout for the [Herdr](https://herdr.dev) desktop app (h
 
 ![LCARS layout](mods/lcars/preview.png)
 
+## Credits
+
+This theme started from Josef Kuepker's [LCARS layout](https://herdr.dev/layouts/jkuepker/herdr-layouts--lcars/) on the Herdr marketplace ([source](https://github.com/jkuepker/herdr-layouts/tree/main/lcars), MIT). The frame, palette, elbows, status arm and Shepherdr integration come from that layout. This version adds:
+
+- the swoop
+- spaces grouped by machine
+- agents in status sections, pinned to the bottom of the sidebar
+- scrolling lists
+- tabs on the swoop with the title beside them
+
 ## What it looks like
 
 - **Frame:** an orange top elbow and a bottom elbow, with coloured arms in the LCARS style.
@@ -47,4 +57,4 @@ Built and tested with herdr-app 0.1.21 on macOS.
 
 ## License
 
-The code is under the MIT license. The bundled Antonio fonts are under the SIL Open Font License 1.1.
+The code is under the MIT license, with Josef Kuepker's copyright on the original layout kept alongside. The bundled Antonio fonts are under the SIL Open Font License 1.1.

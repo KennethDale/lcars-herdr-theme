@@ -1,3 +1,4 @@
+// Based on Josef Kuepker's LCARS layout for Herdr (MIT): https://github.com/jkuepker/herdr-layouts/tree/main/lcars
 // LCARS: the frame of the lcars layout. One mod draws every part; the layout says which with props().part:
 // "top" (the upper elbow, arm and title), "side" (spaces and crew as LCARS buttons), "tabs" (the tab pills)
 // and "bottom" (the lower elbow and the status arm). As a popup it is "machines" (where a new space goes).
