@@ -36,6 +36,13 @@ const swoopColor = () => { const l = spaces(); const i = l.findIndex((s) => s.ac
 const CORNER = () => RADIUS + SWOOP + GAP;
 const innerCorner = () => div().w(CORNER()).h(CORNER()).bg(C.orange).child(div().size_full().bg(C.black).rounded_tl(CORNER()));
 
+// the elbow's label: the machine the active space is on, centred in the whole elbow, which is the top block plus the
+// sidebar's first ELBOW_TAIL px. Both blocks draw it, each offset by where it starts, and each block edge clips its half.
+const TOP_H = 24; // the top block's height, in the layout
+const ELBOW_TAIL = 18;
+const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW_TAIL).flex().items_center().justify_center()
+  .px(10).pb(2).text_color(C.black).text_size(13).font_weight(700).child(up(space?.machine ?? "this computer"));
+
 const up = (s) => String(s ?? "").toUpperCase();
 const two = (n) => String(n).padStart(2, "0");
 
@@ -147,9 +154,8 @@ export default class Lcars extends View {
 
   top() {
     const space = spaces().find((s) => s.active);
-    const elbow = div().w(SIDE).h_full().flex_none().bg(C.orange).rounded_tl(28)
-      .flex().items_end().justify_end().px(10).pb(4).text_color(C.black).text_size(13).font_weight(700)
-      .child(up(space?.machine ?? "this computer"));
+    const elbow = div().w(SIDE).h_full().flex_none().relative().bg(C.orange).rounded_tl(28)
+      .child(machineLabel(space).top(0));
     const arm = h_flex().w_full().h(ARM).flex_none().gap(GAP)
       .child(div().w(160).h_full().bg(C.orange))
       .child(div().w(70).h_full().bg(C.lilac))
@@ -224,7 +230,7 @@ export default class Lcars extends View {
       div().id("swoop-join").absolute().left(SIDE - GAP).top(activeY).w(SWOOP + 2 * GAP).h(26).bg(sc),
     ];
     const col = v_flex().id("side-col").w(SIDE).h_full().flex_none().bg(C.black).gap(GAP)
-      .child(div().w_full().h(18).flex_none().bg(C.orange)) // carries the top elbow down
+      .child(div().w_full().h(ELBOW_TAIL).flex_none().bg(C.orange)) // carries the top elbow down
       .child(slab("spaces-label", C.peach, `spaces ${two(list.length)}`, 26))
       .child(v_flex().id("spaces").w_full().flex_initial().min_h(60).gap(2).pr(4).overflow_y_scroll().children(spaceRows))
       .child(div().w_full().flex_1().min_h(10).bg(C.black)) // pushes the agents to the bottom, running into the elbow
@@ -238,6 +244,7 @@ export default class Lcars extends View {
       ;
     return div().id("side").size_full().relative().bg(C.black).on_mouse_down("right", onRight(globalMenu)).child(col)
       .child(innerCorner().absolute().left(SIDE).top(-GAP))
+      .child(machineLabel(spaces().find((s) => s.active)).top(-TOP_H))
       .children(swoop);
   }
 
