@@ -38,6 +38,9 @@ const innerCorner = () => div().w(CORNER()).h(CORNER()).bg(C.orange).child(div()
 
 // the elbow's label: the machine the active space is on, centred in the whole elbow, which is the top block plus the
 // sidebar's first ELBOW_TAIL px. Both blocks draw it, each offset by where it starts, and each block edge clips its half.
+const TOP_ORANGE = 160, TOP_LILAC = 70, TOP_BLUE = 46; // the top arm's sections; the swoop's arm lines up with them
+const SIDE_W = 232; // the sidebar block's width, in the layout
+const EDGE = 10; // the right edge block's width, in the layout
 const TOP_H = 24; // the top block's height, in the layout
 const ELBOW_TAIL = 18;
 const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW_TAIL).flex().items_center().justify_center()
@@ -132,7 +135,7 @@ export default class Lcars extends View {
     if (part === "tabs") return this.tabs();
     if (part === "bottom") return this.bottom();
     if (part === "edge") return div().id("edge").size_full().relative().bg(C.black)
-      .child(div().absolute().left(0).right(0).top(TOP_PAD).h(SWOOP).bg(swoopColor()));
+      .child(div().absolute().left(0).right(0).top(TOP_PAD).h(SWOOP).bg(C.blue).rounded_tr(SWOOP / 2).rounded_br(SWOOP / 2));
     if (part === "machines") return this.machines();
     return div().child(`lcars: unknown part ${part}`);
   }
@@ -157,10 +160,10 @@ export default class Lcars extends View {
     const elbow = div().w(SIDE).h_full().flex_none().relative().bg(C.orange).rounded_tl(28)
       .child(machineLabel(space).top(0));
     const arm = h_flex().w_full().h(ARM).flex_none().gap(GAP)
-      .child(div().w(160).h_full().bg(C.orange))
-      .child(div().w(70).h_full().bg(C.lilac))
+      .child(div().w(TOP_ORANGE).h_full().bg(C.orange))
+      .child(div().w(TOP_LILAC).h_full().bg(C.lilac))
       .child(div().flex_1().h_full().bg(C.tan))
-      .child(div().w(46).h_full().bg(C.blue).rounded_tr(10).rounded_br(10));
+      .child(div().w(TOP_BLUE).h_full().bg(C.blue).rounded_tr(10).rounded_br(10));
     return h_flex().id("top").size_full().bg(C.black).on_mouse_down("right", onRight(globalMenu))
       .child(elbow)
       .child(v_flex().flex_1().h_full().child(arm)
@@ -305,7 +308,19 @@ export default class Lcars extends View {
       .child(div().text_color(C.gold).text_size(12).line_height(`${PILL_H}px`).font_weight(700).child(`STARDATE ${stardate(this.now)}`))
       .child(div().text_color(C.orange).text_size(24).line_height(`${PILL_H}px`).mb(6).font_weight(700).child(up(space?.name ?? "HERDR")));
     return v_flex().id("tab-swoop").size_full().relative().pt(SWOOP).child(h_flex().w_full().flex_1().min_h(0).child(row).child(title))
-      .child(div().id("swoop-arm").absolute().left(0).right(0).top(0).h(SWOOP).bg(swoopColor()));
+      .child(this.swoopArm());
+  }
+
+  // the swoop's arm across the tab block, broken like the top arm: a lilac section under the top arm's lilac one and a blue
+  // end under its blue one. The tab block starts SIDE_W in; the top arm starts at SIDE with a TOP_ORANGE-wide first section.
+  // The last EDGE px of the blue end are drawn by the edge block.
+  swoopArm() {
+    const sc = swoopColor();
+    return h_flex().id("swoop-arm").absolute().left(0).right(0).top(0).h(SWOOP).gap(GAP)
+      .child(div().w(SIDE + TOP_ORANGE + GAP - SIDE_W - GAP).h_full().flex_none().bg(sc))
+      .child(div().w(TOP_LILAC).h_full().flex_none().bg(C.lilac))
+      .child(div().flex_1().h_full().bg(sc))
+      .child(div().w(TOP_BLUE - EDGE).h_full().flex_none().bg(C.blue));
   }
 
   bottom() {
