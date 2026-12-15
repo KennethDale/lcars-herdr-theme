@@ -39,7 +39,7 @@ const innerCorner = () => div().w(CORNER()).h(CORNER()).bg(C.orange).child(div()
 // the elbow's label: the machine the active space is on, centred in the whole elbow, which is the top block plus the
 // sidebar's first ELBOW_TAIL px. Both blocks draw it, each offset by where it starts, and each block edge clips its half.
 const TOP_ORANGE = 160, TOP_LILAC = 70, TOP_BLUE = 46; // the top arm's sections; the swoop's arm lines up with them
-const SIDE_W = 229; // the sidebar block's width, in the layout
+const SIDE_W = 228; // the sidebar block's width, in the layout
 const EDGE = 10; // the right edge block's width, in the layout
 const TOP_H = 24; // the top block's height, in the layout
 const ELBOW_TAIL = 18;
