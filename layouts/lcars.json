@@ -75,7 +75,7 @@
           "id": "sidebar",
           "type": "block",
           "size": {
-            "px": 227
+            "px": 229
           },
           "content": {
             "mod": "lcars",
