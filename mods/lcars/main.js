@@ -345,6 +345,7 @@ export default class Lcars extends View {
       h_flex().size_full().bg(C.black).rounded_bl(22).items_center().gap(18).pl(18).text_size(12).font_weight(700)
         .child(div().text_color(C.blue).child(`${two(count("working"))} WORKING`))
         .child(div().text_color(count("blocked") ? C.red : C.gray).child(`${two(count("blocked"))} NEED YOU`))
+        .child(div().text_color(count("idle") ? C.violet : C.gray).child(`${two(count("idle"))} STANDING BY`))
         .child(div().text_color(C.gold).child(`${two(count("done"))} DONE`))
         .child(div().text_color(C.lilac).child(`${two(away + 1)} MACHINES`))
         // Shepherdr: what waits on the human (needs an answer, or is ready to merge); click opens it. Quiet when it is not running
