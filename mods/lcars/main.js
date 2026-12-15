@@ -41,7 +41,7 @@ const innerCorner = () => div().w(CORNER()).h(CORNER()).bg(C.orange).child(div()
 const TOP_H = 24; // the top block's height, in the layout
 const ELBOW_TAIL = 18;
 const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW_TAIL).flex().items_center().justify_center()
-  .px(10).pb(2).text_color(C.black).text_size(13).font_weight(700).child(up(space?.machine ?? "this computer"));
+  .px(10).pb(2).text_color(C.black).text_size(20).font_weight(700).child(up(space?.machine ?? "this computer"));
 
 const up = (s) => String(s ?? "").toUpperCase();
 const two = (n) => String(n).padStart(2, "0");
