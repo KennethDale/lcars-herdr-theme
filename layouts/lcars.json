@@ -131,19 +131,6 @@
                 0,
                 0
               ]
-            },
-            {
-              "id": "foot",
-              "type": "block",
-              "size": {
-                "px": 8
-              },
-              "content": {
-                "mod": "lcars",
-                "props": {
-                  "part": "foot"
-                }
-              }
             }
           ]
         },

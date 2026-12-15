@@ -135,10 +135,7 @@ export default class Lcars extends View {
     if (part === "tabs") return this.tabs();
     if (part === "bottom") return this.bottom();
     if (part === "edge") return div().id("edge").size_full().relative().bg(C.black)
-      .child(div().absolute().left(0).right(0).top(TOP_PAD).h(SWOOP).bg(C.blue).rounded_tr(SWOOP / 2).rounded_br(SWOOP / 2))
-      .child(div().absolute().left(0).right(0).bottom(0).h(SWOOP).bg(swoopColor()).rounded_tr(SWOOP / 2).rounded_br(SWOOP / 2));
-    // the swoop's lower arm, under the panes
-    if (part === "foot") return div().id("foot").size_full().bg(swoopColor());
+      .child(div().absolute().left(0).right(0).top(TOP_PAD).h(SWOOP).bg(C.blue).rounded_tr(SWOOP / 2).rounded_br(SWOOP / 2));
     if (part === "machines") return this.machines();
     return div().child(`lcars: unknown part ${part}`);
   }
@@ -234,11 +231,8 @@ export default class Lcars extends View {
       div().id("swoop-inner").absolute().left(SIDE + GAP + SWOOP).top(barTop + SWOOP).w(RADIUS).h(RADIUS).bg(C.black).rounded_tl(RADIUS),
       div().id("swoop-strip").absolute().left(SIDE + GAP).top(barTop + RADIUS + SWOOP).w(SWOOP).h(activeY + 26 - barTop - RADIUS - SWOOP).bg(sc),
       div().id("swoop-join").absolute().left(SIDE - GAP).top(activeY).w(SWOOP + 2 * GAP).h(26).bg(sc),
-      // and on down the gap to the bottom, where it bends right into the arm under the panes (the foot block)
-      div().id("swoop-down").absolute().left(SIDE + GAP).top(activeY).bottom(RADIUS + SWOOP).w(SWOOP).bg(sc),
-      div().id("swoop-foot-elbow").absolute().left(SIDE + GAP).bottom(0).w(RADIUS + SWOOP).h(RADIUS + SWOOP).bg(sc).rounded_bl(RADIUS + SWOOP),
-      div().id("swoop-foot-inner").absolute().left(SIDE + GAP + SWOOP).bottom(SWOOP).w(RADIUS).h(RADIUS).bg(C.black).rounded_bl(RADIUS),
-      div().id("swoop-foot-arm").absolute().left(SIDE + GAP + RADIUS + SWOOP).right(0).bottom(0).h(SWOOP).bg(sc),
+      // and on down the gap to the bottom of the sidebar, ending in a rounded tip
+      div().id("swoop-down").absolute().left(SIDE + GAP).top(activeY).bottom(GAP).w(SWOOP).bg(sc).rounded_bl(SWOOP / 2).rounded_br(SWOOP / 2),
     ];
     const col = v_flex().id("side-col").w(SIDE).h_full().flex_none().bg(C.black).gap(GAP)
       .child(div().w_full().h(ELBOW_TAIL).flex_none().bg(C.orange)) // carries the top elbow down
