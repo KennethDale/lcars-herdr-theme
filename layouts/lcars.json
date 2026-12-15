@@ -56,7 +56,7 @@
       "id": "top",
       "type": "block",
       "size": {
-        "px": 28
+        "px": 30
       },
       "window_drag": true,
       "content": {

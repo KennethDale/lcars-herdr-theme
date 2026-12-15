@@ -152,7 +152,9 @@ export default class Lcars extends View {
       .child(div().w(46).h_full().bg(C.blue).rounded_tr(10).rounded_br(10));
     return h_flex().id("top").size_full().bg(C.black).on_mouse_down("right", onRight(globalMenu))
       .child(elbow)
-      .child(v_flex().flex_1().h_full().child(arm));
+      .child(v_flex().flex_1().h_full().child(arm)
+        // the concave inner corner under the arm: black with a rounded top-left corner, over the elbow's orange
+        .child(div().w_full().flex_1().bg(C.orange).child(div().size_full().bg(C.black).rounded_tl(RADIUS))));
   }
 
   side() {
