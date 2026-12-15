@@ -31,6 +31,11 @@ const GAP = 4; // black between LCARS blocks
 const spaceColor = (s, i) => (s.status === "blocked" ? C.red : SPACE_COLORS[i % SPACE_COLORS.length]);
 const swoopColor = () => { const l = spaces(); const i = l.findIndex((s) => s.active); return i < 0 ? C.orange : spaceColor(l[i], i); };
 
+// the concave corner where the top arm turns down into the sidebar: concentric with the swoop's outer bend, GAP outside it.
+// It straddles the top block and the sidebar block, so each draws its own part (the block edge clips the rest).
+const CORNER = () => RADIUS + SWOOP + GAP;
+const innerCorner = () => div().w(CORNER()).h(CORNER()).bg(C.orange).child(div().size_full().bg(C.black).rounded_tl(CORNER()));
+
 const up = (s) => String(s ?? "").toUpperCase();
 const two = (n) => String(n).padStart(2, "0");
 
@@ -154,7 +159,7 @@ export default class Lcars extends View {
       .child(elbow)
       .child(v_flex().flex_1().h_full().child(arm)
         // the concave inner corner under the arm: black with a rounded top-left corner, over the elbow's orange
-        .child(div().w_full().flex_1().bg(C.orange).child(div().size_full().bg(C.black).rounded_tl(GAP))));
+        .child(div().w_full().flex_1().relative().bg(C.black).child(innerCorner().absolute().left(0).top(0))));
   }
 
   side() {
@@ -232,6 +237,7 @@ export default class Lcars extends View {
       .children(this.shepherdr())
       ;
     return div().id("side").size_full().relative().bg(C.black).on_mouse_down("right", onRight(globalMenu)).child(col)
+      .child(innerCorner().absolute().left(SIDE).top(-GAP))
       .children(swoop);
   }
 
