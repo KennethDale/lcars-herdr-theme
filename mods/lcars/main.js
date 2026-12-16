@@ -44,7 +44,9 @@ const EDGE = 10; // the right edge block's width, in the layout
 const TOP_H = 24; // the top block's height, in the layout
 const ELBOW_TAIL = 18;
 const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW_TAIL).flex().items_center().justify_center()
-  .px(10).pb(2).text_color(C.black).text_size(20).font_weight(700).child(up(space?.machine ?? "this computer"));
+  .px(10).pb(2).text_color(C.black).text_size(20).font_weight(700).child(up(space?.machine ?? LOCAL));
+
+const LOCAL = "local node"; // what this machine is called in the frame
 
 const up = (s) => String(s ?? "").toUpperCase();
 const two = (n) => String(n).padStart(2, "0");
@@ -146,7 +148,7 @@ export default class Lcars extends View {
     const row = (m, i) => {
       const ready = m.layout === "ready";
       return slab(`new-space-${m.name ?? "local"}`, ready ? SPACE_COLORS[i % SPACE_COLORS.length] : C.gray,
-        `${m.name ?? "this computer"}${ready ? "" : " · " + m.layout}`, 40, (el) => el
+        `${m.name ?? LOCAL}${ready ? "" : " · " + m.layout}`, 40, (el) => el
           .when(ready, (el) => el.cursor_pointer().hover((st) => st.opacity(0.85))
             .on_click(() => { close(); run("space.new", m.name ? { machine: m.name } : {}); })));
     };
@@ -191,7 +193,7 @@ export default class Lcars extends View {
       const mine = list.map((s, i) => [s, i]).filter(([s]) => (s.machine ?? null) === host);
       return [
         div().id(`host-${host ?? "local"}`).w_full().h(18).flex_none().mt(6).bg(C.peach).flex().items_end().justify_end().px(10)
-          .text_color(C.black).text_size(12).font_weight(700).child(`${up(host ?? "this computer")} ${two(mine.length)}`),
+          .text_color(C.black).text_size(12).font_weight(700).child(`${up(host ?? LOCAL)} ${two(mine.length)}`),
         ...mine.map(([s, i]) => space(s, i)),
       ];
     });
@@ -204,7 +206,7 @@ export default class Lcars extends View {
       .child(div().w(10).h_full().bg(STATUS[a.status] ?? C.gray).rounded_l(12)
         .when(a.status === "blocked", (el) => el.loop("opacity", { from: 0.4, to: 1, period: 700 })))
       .child(div().flex_1().min_w(0).text_size(13).font_weight(700).text_color(a.focused ? C.orange : C.tan).truncate()
-        .child(up(`${a.program?.name ?? a.app ?? "agent"} · ${multi ? a.space_name + " · " : ""}${a.tab_name}`)));
+        .child(up(`${a.program?.name ?? a.app ?? "agent"} · ${multi ? a.space_name + " · " : ""}${a.tab_index}`)));
     const SECTIONS = [["blocked", "needs you"], ["working", "working"], ["done", "finished"], ["idle", "standing by"]];
     const groups = SECTIONS.map(([st, label]) => [st, label, crew.filter((a) => a.status === st)]);
     const known = SECTIONS.map(([st]) => st);
