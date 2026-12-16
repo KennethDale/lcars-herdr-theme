@@ -48,6 +48,9 @@ const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW
 
 const LOCAL = "local node"; // what this machine is called in the frame
 
+// a space that needs you throbs like a warning light: down to nearly dark and back, about once a second
+const ALERT = { from: 0.15, to: 1, period: 1100, easing: "ease-in-out" };
+
 const up = (s) => String(s ?? "").toUpperCase();
 const two = (n) => String(n).padStart(2, "0");
 
@@ -181,7 +184,7 @@ export default class Lcars extends View {
       return h_flex().id(`space-${s.id}`).ml(s.active ? 0 : 12).h(26).flex_none().bg(color).items_center().justify_between().px(10)
         .text_color(C.black).font_weight(700).cursor_pointer()
         .hover((st) => st.opacity(0.85))
-        .when(s.status === "blocked" && !s.active, (el) => el.loop("opacity", { from: 0.55, to: 1, period: 900 }))
+        .when(s.status === "blocked", (el) => el.loop("opacity", ALERT))
         .on_click(() => run("space.select", { id: s.id }))
         .on_mouse_down("right", onRight(() => menu("space", { id: s.id })))
         .child(div().text_size(12).child(two(s.index)))
