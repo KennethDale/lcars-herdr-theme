@@ -40,6 +40,17 @@ Then switch to it with `ctrl-shift-l` (cycles layouts) or `herdr-app do layout.s
 
 If a layout ever leaves you stuck, `ctrl-alt-shift-escape` always goes back to Herdr's default layout.
 
+## Recommended terminal fonts
+
+The frame uses the bundled Antonio for its labels. For the terminal panes, these monospace fonts suit the look:
+
+- Classic Coder
+- Iosevka
+- ModeNine
+- Monofur
+
+Install one, then pick it in Herdr's Settings (the `font` setting).
+
 ## Tweaking
 
 The sizes and colours are constants near the top of `mods/lcars/main.js`:
