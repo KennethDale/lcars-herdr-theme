@@ -49,6 +49,8 @@ The frame uses the bundled Antonio for its labels. For the terminal panes, these
 - ModeNine
 - Monofur
 
+![Font samples](docs/fonts/samples.png)
+
 Install one, then pick it in Herdr's Settings (the `font` setting).
 
 ## Tweaking
