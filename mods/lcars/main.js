@@ -12,7 +12,12 @@ const C = {
   black: "#000000", orange: "#ff9900", peach: "#ff9966", gold: "#ffcc66", tan: "#ffcc99", lilac: "#cc99cc",
   violet: "#9999ff", blue: "#99ccff", sky: "#5599ff", red: "#ff5544", gray: "#666688",
 };
-const SPACE_COLORS = [C.tan, C.lilac, C.peach, C.blue, C.violet];
+// one per space, in order: 20 distinct colours, so up to 20 spaces each get their own (after that they repeat).
+// Kept clear of red (blocked), orange (the active space's swoop and title) and gray (no status).
+const SPACE_COLORS = [
+  C.tan, C.lilac, C.peach, C.blue, C.violet, "#66cc99", "#ff8899", "#ccee66", "#55cccc", "#ffe680", "#cc6699", "#cc8866",
+  "#9977aa", "#7799cc", "#aa9966", "#88bbaa", "#99aa55", "#cc9988", "#bbccdd", "#ddaa44",
+];
 const STATUS = { working: C.blue, blocked: C.red, done: C.gold, idle: C.violet };
 const WORD = { working: "WORKING", blocked: "NEEDS YOU", done: "DONE", idle: "STANDING BY" };
 const SIDE = 210; // the sidebar's width, which the elbows match
@@ -202,11 +207,13 @@ export default class Lcars extends View {
     });
     // one line per agent; agents are grouped under a header per status, so the status is not repeated on every row
     const multi = list.length > 1;
+    // an agent's bar wears its space's colour, the same one the space's button shows
+    const colorOf = new Map(list.map((s, i) => [s.id, spaceColor(s, i)]));
     const member = (a) => h_flex().id(`agent-${a.address}`).w_full().h(24).flex_none().gap(6).items_center()
       .cursor_pointer().hover((st) => st.opacity(0.85))
       .on_click(() => run("agent.focus", { terminal: a.address }))
       .on_mouse_down("right", onRight(() => menu("pane", { pane: a.pane, terminal: a.address })))
-      .child(div().w(10).h_full().bg(STATUS[a.status] ?? C.gray).rounded_l(12)
+      .child(div().w(10).h_full().bg(colorOf.get(a.space) ?? STATUS[a.status] ?? C.gray).rounded_l(12)
         .when(a.status === "blocked", (el) => el.loop("opacity", ALERT)))
       .child(div().flex_1().min_w(0).text_size(13).font_weight(700).text_color(a.focused ? C.orange : C.tan).truncate()
         .child(up(`${a.program?.name ?? a.app ?? "agent"} · ${multi ? a.space_name + " · " : ""}${a.tab_index}`)));
