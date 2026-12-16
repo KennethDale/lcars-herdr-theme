@@ -44,7 +44,7 @@ If a layout ever leaves you stuck, `ctrl-alt-shift-escape` always goes back to H
 
 The frame uses the bundled Antonio for its labels. For the terminal panes, these monospace fonts suit the look:
 
-- Classic Coder
+- Class Coder
 - Iosevka
 - ModeNine
 - Monofur
