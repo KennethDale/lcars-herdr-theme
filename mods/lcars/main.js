@@ -48,7 +48,7 @@ const machineLabel = (space) => div().absolute().left(0).w(SIDE).h(TOP_H + ELBOW
 
 const LOCAL = "local node"; // what this machine is called in the frame
 
-// a space that needs you throbs like a warning light: down to nearly dark and back, about once a second
+// anything that needs you (spaces, tabs, agents, Shepherdr) throbs like a warning light: down to nearly dark and back, about once a second
 const ALERT = { from: 0.15, to: 1, period: 1100, easing: "ease-in-out" };
 
 const up = (s) => String(s ?? "").toUpperCase();
@@ -207,7 +207,7 @@ export default class Lcars extends View {
       .on_click(() => run("agent.focus", { terminal: a.address }))
       .on_mouse_down("right", onRight(() => menu("pane", { pane: a.pane, terminal: a.address })))
       .child(div().w(10).h_full().bg(STATUS[a.status] ?? C.gray).rounded_l(12)
-        .when(a.status === "blocked", (el) => el.loop("opacity", { from: 0.4, to: 1, period: 700 })))
+        .when(a.status === "blocked", (el) => el.loop("opacity", ALERT)))
       .child(div().flex_1().min_w(0).text_size(13).font_weight(700).text_color(a.focused ? C.orange : C.tan).truncate()
         .child(up(`${a.program?.name ?? a.app ?? "agent"} · ${multi ? a.space_name + " · " : ""}${a.tab_index}`)));
     const SECTIONS = [["blocked", "needs you"], ["working", "working"], ["done", "finished"], ["idle", "standing by"]];
@@ -268,20 +268,20 @@ export default class Lcars extends View {
     const press = (el) => el.cursor_pointer().hover((st) => st.opacity(0.85)).on_click(open);
     const count = (id, n, word, color) => v_flex().id(id).flex_1().h(46).bg(n ? color : C.gray).justify_end()
       .px(8).pb(2).text_color(C.black).font_weight(700)
-      .when(id === "shepherdr-need" && n > 0, (el) => el.loop("opacity", { from: 0.55, to: 1, period: 900 }))
+      .when(id === "shepherdr-need" && n > 0, (el) => el.loop("opacity", ALERT))
       .child(div().text_size(20).child(two(n)))
       .child(div().text_size(10).child(word));
     const row = (r) => h_flex().id(`shepherdr-${r.key}`).w_full().h(36).flex_none().gap(6).items_center()
       .cursor_pointer().hover((st) => st.opacity(0.85)).on_click(open)
       .child(div().w(14).h_full().bg(r.color).rounded_l(15)
-        .when(r.color === C.red, (el) => el.loop("opacity", { from: 0.4, to: 1, period: 700 })))
+        .when(r.color === C.red, (el) => el.loop("opacity", ALERT)))
       .child(v_flex().flex_1().min_w(0)
         .child(div().text_size(12).font_weight(700).text_color(C.tan).truncate().child(up(r.label)))
         .child(div().text_size(10).text_color(r.color).truncate().child(up(r.word))));
     const more = s.rows.length - SHEP_ROWS;
     return [
       slab("shepherdr-label", s.need ? C.red : C.gold, "shepherdr", 26, (el) => press(el)
-        .when(s.need > 0, (el) => el.loop("opacity", { from: 0.55, to: 1, period: 900 }))),
+        .when(s.need > 0, (el) => el.loop("opacity", ALERT))),
       h_flex().id("shepherdr-counts").w_full().flex_none().gap(GAP)
         .child(count("shepherdr-need", s.need, "NEED YOU", C.red))
         .child(count("shepherdr-ready", s.ready, "READY", C.gold))
@@ -299,7 +299,7 @@ export default class Lcars extends View {
       return h_flex().id(`tab-${t.id}`).h(PILL_H).flex_none().px(16).pb(2).rounded(15).bg(color).items_center()
         .text_color(C.black).text_size(14).font_weight(700).cursor_pointer()
         .hover((st) => st.opacity(0.85))
-        .when(t.status === "blocked" && !t.active, (el) => el.loop("opacity", { from: 0.5, to: 1, period: 800 }))
+        .when(t.status === "blocked", (el) => el.loop("opacity", ALERT))
         .on_click(() => run("tab.select", { id: t.id }))
         .on_mouse_down("right", onRight(() => menu("tab", { id: t.id, space: space.id })))
         .child(`${two(t.index)} ${up(t.name)}`);
