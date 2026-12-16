@@ -22,17 +22,18 @@ This theme started from Josef Kuepker's [LCARS layout](https://herdr.dev/layouts
 - **Agents:** pinned to the bottom of the sidebar, in sections for Needs You, Working, Finished and Standing By, one line per agent. The list scrolls when it is long.
 - **Tabs:** pills along the top, with the stardate and the space name on the right.
 - **Status arm:** counts of working, waiting and finished agents, the number of machines, the command palette shortcut and the clock.
+- **Tab names:** the small `tab-namer` mod (it draws nothing) names tabs from what runs in them: the agent, or the program and its last command. A tab you named yourself keeps your name.
 - **Shepherdr:** if Shepherdr is running locally, the sidebar shows what is waiting on you. Without it you get one grey "Shepherdr offline" slab.
 
 Right-click anywhere in the frame for Herdr's own menus (rename, close, split, worktrees). The gear in the bottom elbow opens Settings.
 
 ## Install
 
-Copy the two folders into your Herdr app config directory (`~/.config/herdr-app` on macOS and Linux):
+Copy the two mods and the layout into your Herdr app config directory (`~/.config/herdr-app` on macOS and Linux):
 
 ```sh
 git clone https://github.com/KennethDale/lcars-herdr-theme.git
-cp -R lcars-herdr-theme/mods/lcars ~/.config/herdr-app/mods/
+cp -R lcars-herdr-theme/mods/lcars lcars-herdr-theme/mods/tab-namer ~/.config/herdr-app/mods/
 cp lcars-herdr-theme/layouts/lcars.json ~/.config/herdr-app/layouts/
 ```
 
