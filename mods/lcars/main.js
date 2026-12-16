@@ -186,21 +186,24 @@ export default class Lcars extends View {
     const crew = agents();
     const space = (s, i) => {
       const color = spaceColor(s, i);
-      return h_flex().id(`space-${s.id}`).ml(s.active ? 0 : 12).h(26).flex_none().bg(color).items_center().justify_between().px(10)
+      return h_flex().id(`space-${s.id}`).relative().ml(s.active ? 0 : 12).h(26).flex_none().bg(color).items_center().justify_between().px(10)
         .text_color(C.black).font_weight(700).cursor_pointer()
         .hover((st) => st.opacity(0.85))
         .when(s.status === "blocked", (el) => el.loop("opacity", ALERT))
         .on_click(() => run("space.select", { id: s.id }))
         .on_mouse_down("right", onRight(() => menu("space", { id: s.id })))
         .child(div().text_size(12).child(two(s.index)))
-        .child(div().text_size(15).truncate().child(up(s.name)));
+        .child(div().text_size(15).truncate().child(up(s.name)))
+        // the swoop's join: part of the row, so it lines up however the layout rounds row heights to pixels. It stops halfway
+        // into the strip, so rounding can't push its end out past the strip's right edge
+        .when(s.active, (el) => el.child(div().absolute().left(SIDE - GAP).top(0).w(2 * GAP + SWOOP / 2).h_full().bg(color)));
     };
     // spaces grouped by the computer they live on: this one first, then each remote in the order it first appears
     const hosts = [...new Set(list.map((s) => s.machine ?? null))].sort((x, y) => (x === null ? -1 : y === null ? 1 : 0));
     const spaceRows = hosts.flatMap((host) => {
       const mine = list.map((s, i) => [s, i]).filter(([s]) => (s.machine ?? null) === host);
       return [
-        div().id(`host-${host ?? "local"}`).w_full().h(18).flex_none().mt(6).bg(C.peach).flex().items_end().justify_end().px(10)
+        div().id(`host-${host ?? "local"}`).w_full().h(18).flex_none().mt(6).bg(C.orange).flex().items_end().justify_end().px(10)
           .text_color(C.black).text_size(12).font_weight(700).child(`${up(host ?? LOCAL)} ${two(mine.length)}`),
         ...mine.map(([s, i]) => space(s, i)),
       ];
@@ -228,34 +231,28 @@ export default class Lcars extends View {
         .text_color(C.black).text_size(12).font_weight(700).child(`${up(label)} ${two(m.length)}`),
       ...m.map(member),
     ]);
-    // the swoop: from the active space up the gap beside the panes, turning right under the tabs. y values are in this block's
-    // coordinates (the block starts where the tab row's padding does); the spaces list is laid out from known heights
-    let y = 18 + GAP + 26 + GAP, activeY = null;
-    for (const host of hosts) {
-      y += 6 + 18 + 2;
-      for (const s of list) if ((s.machine ?? null) === host) { if (s.active) activeY = y; y += 26 + 2; }
-    }
+    // the swoop: from the active space up the gap beside the panes, turning right under the tabs. The join to the active row is
+    // drawn by the row itself; the strip is one piece from the elbow down to the bottom of the sidebar, so no row heights are
+    // computed here (the layout rounds them to device pixels, which made a computed position drift).
     const barTop = TOP_PAD; // the swoop runs along the top of the tab block, above the pills
     const sc = swoopColor();
-    const swoop = activeY === null || activeY <= barTop + RADIUS + SWOOP ? [] : [
+    const swoop = !list.some((s) => s.active) ? [] : [
       // an elbow of two concentric arcs: outer RADIUS + SWOOP, inner RADIUS (the same curve as the pane border)
       div().id("swoop-elbow").absolute().left(SIDE + GAP).top(barTop).w(RADIUS + SWOOP).h(RADIUS + SWOOP).bg(sc).rounded_tl(RADIUS + SWOOP),
       div().id("swoop-inner").absolute().left(SIDE + GAP + SWOOP).top(barTop + SWOOP).w(RADIUS).h(RADIUS).bg(C.black).rounded_tl(RADIUS),
-      div().id("swoop-strip").absolute().left(SIDE + GAP).top(barTop + RADIUS + SWOOP).w(SWOOP).h(activeY + 26 - barTop - RADIUS - SWOOP).bg(sc),
-      div().id("swoop-join").absolute().left(SIDE - GAP).top(activeY).w(SWOOP + 2 * GAP).h(26).bg(sc),
       // and on down the gap to the bottom of the sidebar, ending in a rounded tip
-      div().id("swoop-down").absolute().left(SIDE + GAP).top(activeY).bottom(GAP).w(SWOOP).bg(sc).rounded_bl(SWOOP / 2).rounded_br(SWOOP / 2),
+      div().id("swoop-down").absolute().left(SIDE + GAP).top(barTop + RADIUS + SWOOP).bottom(GAP).w(SWOOP).bg(sc).rounded_bl(SWOOP / 2).rounded_br(SWOOP / 2),
     ];
     const col = v_flex().id("side-col").w(SIDE).h_full().flex_none().bg(C.black).gap(GAP)
       .child(div().w_full().h(ELBOW_TAIL).flex_none().bg(C.orange)) // carries the top elbow down
-      .child(slab("spaces-label", C.peach, `spaces ${two(list.length)}`, 26))
-      .child(v_flex().id("spaces").w_full().flex_initial().min_h(60).gap(2).pr(4).overflow_y_scroll().children(spaceRows))
+      .child(slab("spaces-label", C.orange, `spaces ${two(list.length)}`, 26))
+      .child(v_flex().id("spaces").w(SIDE + SWOOP + 2 * GAP).flex_none().flex_initial().min_h(60).gap(2).pr(SWOOP + 3 * GAP).overflow_y_scroll().children(spaceRows))
       .child(div().w_full().flex_1().min_h(10).bg(C.black)) // pushes the agents to the bottom, running into the elbow
       .child(h_flex().id("space-new").w_full().h(20).flex_none().bg(C.gray).items_center().px(10)
         .text_color(C.black).text_size(12).font_weight(700).cursor_pointer()
         .hover((st) => st.bg(C.violet)).on_click(() => newSpace()).on_mouse_down("right", onRight(newSpace))
         .child("+ NEW SPACE"))
-      .child(slab("crew-label", C.lilac, `agents ${two(crew.length)}`, 26))
+      .child(slab("crew-label", C.orange, `agents ${two(crew.length)}`, 26))
       .child(v_flex().id("crew").w_full().flex_initial().min_h(80).gap(2).pr(4).overflow_y_scroll().children(crewRows))
       .children(this.shepherdr())
       ;
