@@ -31,6 +31,7 @@ const TOP_PAD = 0; // the work column's top padding, in the layout
 const PILL_H = 20;
 const PILL_PAD = (TABS_H + 10 - PILL_H) / 2;
 const JOIN = 10; // how far the active tab drops to meet the pane's orange border (the tab block ends where the panes begin)
+const LIFT = 4; // and how much higher than the other pills it stands
 const FOOT = 8; // the concave curve on each side where it lands
 const GAP = 4; // black between LCARS blocks
 
@@ -327,7 +328,7 @@ export default class Lcars extends View {
       const color = t.active ? C.orange : STATUS[t.status] ?? C.tan;
       // the active tab is a folder tab: round on top, running down into the pane border below it
       const shape = (el) => (t.active
-        ? el.relative().h(PILL_H + JOIN).pb(JOIN + 2).rounded_tl(PILL_H / 2).rounded_tr(PILL_H / 2).child(foot("left")).child(foot("right"))
+        ? el.relative().h(LIFT + PILL_H + JOIN).mt(-LIFT).pb(JOIN + 2 - LIFT).rounded_tl(PILL_H / 2).rounded_tr(PILL_H / 2).child(foot("left")).child(foot("right"))
         : el.h(PILL_H).pb(2).rounded(15));
       return shape(h_flex().id(`tab-${t.id}`).flex_none().px(16).bg(color).items_center())
         .text_color(C.black).text_size(14).font_weight(700).cursor_pointer()
