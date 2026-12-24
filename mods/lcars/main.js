@@ -5,7 +5,7 @@
 // Right-clicks open Herdr's own menu mod, so rename, close, split and worktrees work as in its other layouts.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, agents, machines, run, props, setAgentOrder, window, openOverlay, closeOverlay, exec, home } from "herdr";
+import { spaces, agents, machines, run, props, setAgentOrder, window, openOverlay, closeOverlay, exec, home, settings } from "herdr";
 import * as fs from "fs/promises";
 
 const C = {
@@ -139,6 +139,7 @@ function newSpace() {
 export default class Lcars extends View {
   init(_props, cx) {
     this.now = Date.now();
+    this.widths = new Map(); // tab id -> its pill's width, for dragging
     cx.timer.every(15000, (cx) => { this.now = Date.now(); cx.notify(); });
     // the sidebar and the status arm show Shepherdr; each polls on its own and redraws only when the answer changed
     this.shep = undefined; // undefined: not asked yet, null: not running
@@ -164,7 +165,7 @@ export default class Lcars extends View {
   render() {
     const part = props()?.part;
     if (part === "top") return this.top();
-    if (part === "side") return this.side();
+    if (part === "side") { try { watchCues(); } catch {} return this.side(); } // a switch redraws: chirp at once
     if (part === "tabs") return this.tabs();
     if (part === "bottom") return this.bottom();
     if (part === "edge") return div().id("edge").size_full().relative().bg(C.black)
@@ -325,7 +326,45 @@ export default class Lcars extends View {
     // radius at half the box, so the disc is drawn twice the foot's size and clipped to the quarter that shows.
     const foot = (side) => div().absolute().bottom(0).w(FOOT).h(FOOT).overflow_hidden().bg(C.orange)[side === "left" ? "left" : "right"](-FOOT)
       .child(div().absolute().bottom(0).w(2 * FOOT).h(2 * FOOT)[side === "left" ? "right" : "left"](0).bg(C.black).rounded(FOOT));
-    const pill = (t) => {
+    // Dragging a tab: it follows the pointer, the tabs it passes slide over, and letting go moves it there (tab.move).
+    // After the drop the picture holds until Herdr's own order has changed, so nothing jumps back in between.
+    const shown = (space?.tabs ?? []).filter((t) => !t.settled);
+    const order = shown.map((t) => t.id).join();
+    if (this.drag && this.drag.order !== order) this.drag = null;
+    const d = this.drag?.moving ? this.drag : null;
+    const width = (i) => (this.widths.get(shown[i].id) ?? 0) + GAP + 2;
+    const place = (i) => { let x = 0; for (let j = 0; j < i; j++) x += width(j); return x; };
+    const shift = (i) => (i > d.from && i <= d.to ? -width(d.from) : i < d.from && i >= d.to ? width(d.from) : 0);
+    const dragTo = (e, cx) => {
+      const g = this.drag;
+      if (!g || g.dropped) return;
+      if (e.pressed_button !== "left") { this.drag = null; cx.notify(); return; } // released outside the window
+      const dx = (e.position.x - g.x) / settings().zoom;
+      if (!g.moving && Math.abs(dx) < 5) return;
+      const from = shown.findIndex((t) => t.id === g.id);
+      const start = place(from), end = place(shown.length);
+      const left = Math.max(-start, Math.min(end - width(from) - start, dx));
+      let to = from;
+      // past the middle of a neighbour takes its place
+      for (let j = from + 1; j < shown.length; j++) if (start + left + width(from) > place(j) + width(j) / 2) to = j;
+      for (let j = from - 1; j >= 0; j--) if (start + left < place(j) + width(j) / 2) to = j;
+      Object.assign(g, { moving: true, from, to, left });
+      cx.notify();
+    };
+    const drop = (cx) => {
+      const g = this.drag;
+      if (!g || g.dropped) return;
+      if (!g.moving) { this.drag = null; return; }
+      this.droppedAt = Date.now();
+      if (g.to === g.from) { this.drag = null; cx.notify(); return; }
+      g.dropped = true;
+      g.left = g.to > g.from ? place(g.to + 1) - width(g.from) - place(g.from) : place(g.to) - place(g.from);
+      run("tab.move", { id: g.id, index: space.tabs.findIndex((t) => t.id === shown[g.to].id) + 1 });
+      play("move");
+      cx.notify();
+      cx.timer.after(800, (cx) => { if (this.drag === g) { this.drag = null; cx.notify(); } }); // the move was refused
+    };
+    const pill = (t, i) => {
       const color = t.active ? C.orange : STATUS[t.status] ?? C.tan;
       // the active tab is a folder tab: round on top, running down into the pane border below it
       const shape = (el) => (t.active
@@ -335,22 +374,19 @@ export default class Lcars extends View {
         .text_color(C.black).text_size(14).font_weight(700).cursor_pointer()
         .hover((st) => st.opacity(0.85))
         .when(t.status === "blocked", (el) => el.loop("opacity", ALERT))
-        .on_click(() => run("tab.select", { id: t.id }))
-        // drag a tab onto another to put it in that place
-        .on_mouse_down("left", () => { this.dragged = t.id; })
-        .on_mouse_up("left", () => {
-          const from = this.dragged;
-          this.dragged = null;
-          if (from && from !== t.id && space.tabs.some((x) => x.id === from)) run("tab.move", { id: from, index: space.tabs.findIndex((x) => x.id === t.id) + 1 });
-        })
+        .on_click(() => { if (!this.drag?.moving && Date.now() - (this.droppedAt ?? 0) > 300) run("tab.select", { id: t.id }); })
+        .on_mouse_down("left", (e) => { this.drag = { id: t.id, x: e.position.x, dx: 0, order }; })
+        .on_size_change((size) => { this.widths.set(t.id, size.width / settings().zoom); })
+        .when(Boolean(d), (el) => el.relative().left(t.id === d.id ? d.left : shift(i)))
+        .when(Boolean(d) && t.id !== d.id, (el) => el.transition("left", { duration: 140, easing: "ease-out" }))
         .on_mouse_down("right", onRight(() => menu("tab", { id: t.id, space: space.id })))
         .child(`${two(t.index)} ${up(t.name)}`);
     };
     // pl: the first tab's foot has to land past the pane border's rounded corner, on its straight part
     const row = h_flex().id("tab-bar").flex_1().min_w(0).h_full().pl(RADIUS + FOOT).pt(PILL_PAD).gap(GAP + 2).items_start().overflow_x_scrollbar()
       .on_mouse_down("right", onRight(globalMenu))
-      .on_mouse_up("left", () => { this.dragged = null; })
-      .children((space?.tabs ?? []).filter((t) => !t.settled).map(pill))
+      .on_window_mouse_move(dragTo).on_window_mouse_up("left", (_e, cx) => drop(cx))
+      .children(shown.map(pill))
       .child(h_flex().id("tab-new").h(PILL_H).flex_none().px(14).pb(8).rounded(15).bg(C.gray).items_center()
         .text_color(C.black).text_size(22).font_weight(700).cursor_pointer().hover((st) => st.bg(C.violet))
         .on_click(() => newMenu()).on_mouse_down("right", onRight(newMenu)).child("+"));
