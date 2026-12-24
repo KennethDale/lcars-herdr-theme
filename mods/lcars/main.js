@@ -30,6 +30,8 @@ const TOP_PAD = 0; // the work column's top padding, in the layout
 // the pills sit midway between the swoop arm and the panes: (the row + the gap below it - pill height) / 2 above and below
 const PILL_H = 20;
 const PILL_PAD = (TABS_H + 10 - PILL_H) / 2;
+const JOIN = 10; // how far the active tab drops to meet the pane's orange border (the tab block ends where the panes begin)
+const FOOT = 8; // the concave curve on each side where it lands
 const GAP = 4; // black between LCARS blocks
 
 // a space's colour: red when something in it is blocked, otherwise its own from the palette. The active space's swoop wears it too.
@@ -318,9 +320,16 @@ export default class Lcars extends View {
 
   tabs() {
     const space = spaces().find((s) => s.active);
+    // the curve at the active tab's foot: orange with a black quarter disc bitten out of its outer top corner
+    const foot = (side) => div().absolute().bottom(0).w(FOOT).h(FOOT).bg(C.orange)[side === "left" ? "left" : "right"](-FOOT)
+      .child(div().size_full().bg(C.black)[side === "left" ? "rounded_br" : "rounded_bl"](FOOT));
     const pill = (t) => {
       const color = t.active ? C.orange : STATUS[t.status] ?? C.tan;
-      return h_flex().id(`tab-${t.id}`).h(PILL_H).flex_none().px(16).pb(2).rounded(15).bg(color).items_center()
+      // the active tab is a folder tab: round on top, running down into the pane border below it
+      const shape = (el) => (t.active
+        ? el.relative().h(PILL_H + JOIN).pb(JOIN + 2).rounded_tl(PILL_H / 2).rounded_tr(PILL_H / 2).child(foot("left")).child(foot("right"))
+        : el.h(PILL_H).pb(2).rounded(15));
+      return shape(h_flex().id(`tab-${t.id}`).flex_none().px(16).bg(color).items_center())
         .text_color(C.black).text_size(14).font_weight(700).cursor_pointer()
         .hover((st) => st.opacity(0.85))
         .when(t.status === "blocked", (el) => el.loop("opacity", ALERT))
