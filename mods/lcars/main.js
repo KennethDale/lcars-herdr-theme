@@ -336,11 +336,20 @@ export default class Lcars extends View {
         .hover((st) => st.opacity(0.85))
         .when(t.status === "blocked", (el) => el.loop("opacity", ALERT))
         .on_click(() => run("tab.select", { id: t.id }))
+        // drag a tab onto another to put it in that place
+        .on_mouse_down("left", () => { this.dragged = t.id; })
+        .on_mouse_up("left", () => {
+          const from = this.dragged;
+          this.dragged = null;
+          if (from && from !== t.id && space.tabs.some((x) => x.id === from)) run("tab.move", { id: from, index: space.tabs.findIndex((x) => x.id === t.id) + 1 });
+        })
         .on_mouse_down("right", onRight(() => menu("tab", { id: t.id, space: space.id })))
         .child(`${two(t.index)} ${up(t.name)}`);
     };
-    const row = h_flex().id("tab-bar").flex_1().min_w(0).h_full().pl(PAD).pt(PILL_PAD).gap(GAP + 2).items_start().overflow_x_scrollbar()
+    // pl: the first tab's foot has to land past the pane border's rounded corner, on its straight part
+    const row = h_flex().id("tab-bar").flex_1().min_w(0).h_full().pl(RADIUS + FOOT).pt(PILL_PAD).gap(GAP + 2).items_start().overflow_x_scrollbar()
       .on_mouse_down("right", onRight(globalMenu))
+      .on_mouse_up("left", () => { this.dragged = null; })
       .children((space?.tabs ?? []).filter((t) => !t.settled).map(pill))
       .child(h_flex().id("tab-new").h(PILL_H).flex_none().px(14).pb(8).rounded(15).bg(C.gray).items_center()
         .text_color(C.black).text_size(22).font_weight(700).cursor_pointer().hover((st) => st.bg(C.violet))
