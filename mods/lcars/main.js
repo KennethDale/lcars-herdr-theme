@@ -32,7 +32,7 @@ const PILL_H = 20;
 const PILL_PAD = (TABS_H + 10 - PILL_H) / 2;
 const JOIN = 10; // how far the active tab drops to meet the pane's orange border (the tab block ends where the panes begin)
 const LIFT = 4; // and how much higher than the other pills it stands
-const FOOT = 8; // the concave curve on each side where it lands
+const FOOT = PILL_H / 2; // the concave curve on each side where it lands, the same radius as the pills' ends
 const GAP = 4; // black between LCARS blocks
 
 // a space's colour: red when something in it is blocked, otherwise its own from the palette. The active space's swoop wears it too.
@@ -321,9 +321,10 @@ export default class Lcars extends View {
 
   tabs() {
     const space = spaces().find((s) => s.active);
-    // the curve at the active tab's foot: orange with a black quarter disc bitten out of its outer top corner
-    const foot = (side) => div().absolute().bottom(0).w(FOOT).h(FOOT).bg(C.orange)[side === "left" ? "left" : "right"](-FOOT)
-      .child(div().size_full().bg(C.black)[side === "left" ? "rounded_br" : "rounded_bl"](FOOT));
+    // the curve at the active tab's foot: orange with a black quarter disc bitten out of its outer top corner. Herdr caps a
+    // radius at half the box, so the disc is drawn twice the foot's size and clipped to the quarter that shows.
+    const foot = (side) => div().absolute().bottom(0).w(FOOT).h(FOOT).overflow_hidden().bg(C.orange)[side === "left" ? "left" : "right"](-FOOT)
+      .child(div().absolute().bottom(0).w(2 * FOOT).h(2 * FOOT)[side === "left" ? "right" : "left"](0).bg(C.black).rounded(FOOT));
     const pill = (t) => {
       const color = t.active ? C.orange : STATUS[t.status] ?? C.tan;
       // the active tab is a folder tab: round on top, running down into the pane border below it
