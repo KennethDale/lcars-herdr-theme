@@ -97,6 +97,31 @@ async function shepherdr() {
   // merging counts as working: Shepherdr is busy with it
   return { url, need: asks.length + count("need"), ready: count("ready"), working: count("work", "merging"), rows };
 }
+// Sounds for the frame: an agent needing you, an agent finishing, and switching space. The sidebar instance
+// watches for them (once per block). Plays the chirps from pi-config's sounds/ on this Mac, or a file of the same
+// name in ~/.pi/agent/sounds (your own set). Silent when neither exists.
+const cueFile = async (name) => {
+  for (const p of [`${home()}/.pi/agent/sounds/${name}.wav`, `${home()}/projects/pi-config/sounds/${name}.wav`]) {
+    try { await fs.access(p); return p; } catch {}
+  }
+  return null;
+};
+const play = async (name) => { const f = await cueFile(name); if (f) exec("afplay", [f]).catch(() => {}); };
+const cueState = { status: new Map(), space: undefined };
+function watchCues() {
+  const crew = agents();
+  for (const a of crew) {
+    const was = cueState.status.get(a.address);
+    if (was !== undefined && was !== a.status) {
+      if (a.status === "blocked") play("ask");
+      else if (a.status === "done") play("done");
+    }
+    cueState.status.set(a.address, a.status);
+  }
+  const act = spaces().find((s) => s.active)?.id;
+  if (cueState.space !== undefined && act !== undefined && act !== cueState.space) play("space");
+  if (act !== undefined) cueState.space = act;
+}
 const openUrl = (url) => exec(window()?.platform === "macos" ? "open" : "xdg-open", [url]).catch(() => {});
 
 // Herdr's menu mod at the pointer: tab is "space", "tab", "pane" or "global"
@@ -121,6 +146,7 @@ export default class Lcars extends View {
     // the sidebar and the status arm show Shepherdr; each polls on its own and redraws only when the answer changed
     this.shep = undefined; // undefined: not asked yet, null: not running
     const part = _props?.part ?? props()?.part;
+    if (part === "side") cx.timer.every(1000, () => { try { watchCues(); } catch {} });
     if (part === "side" || part === "bottom") {
       this.poll(cx);
       cx.timer.every(POLL, (cx) => this.poll(cx));

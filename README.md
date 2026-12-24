@@ -23,6 +23,7 @@ This theme started from Josef Kuepker's [LCARS layout](https://herdr.dev/layouts
 - **Tabs:** pills along the top, with the stardate and the space name on the right.
 - **Status arm:** counts of working, waiting and finished agents, the number of machines, the command palette shortcut and the clock.
 - **Tab names:** the small `tab-namer` mod (it draws nothing) names tabs from what runs in them: the agent, or the program and its last command. A tab you named yourself keeps your name.
+- **Sounds:** the sidebar plays a chirp when an agent needs you, when one finishes, and when you switch space. It uses the chirps in `~/projects/pi-config/sounds` (or `~/.pi/agent/sounds`, which overrides them) and is silent if neither exists.
 - **Shepherdr:** if Shepherdr is running locally, the sidebar shows what is waiting on you. Without it you get one grey "Shepherdr offline" slab.
 
 Right-click anywhere in the frame for Herdr's own menus (rename, close, split, worktrees). The gear in the bottom elbow opens Settings.
